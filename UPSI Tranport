@@ -1,0 +1,207 @@
+import { useState } from "react";
+
+const data = {
+  "Kampus Baru": [
+    { price: 5, destinations: ["Dalam Kampus", "Dobi / Hijas Baru", "Blok Fakulti", "DTC / Dewan Kuliah"] },
+    { price: 6, destinations: ["UPSI Adventure Park", "Damiana PC"] },
+    { price: 7, destinations: ["Taman Zora PC", "Taman Tulip PC"] },
+    { price: 10, destinations: ["Pintu Timur / Sekitar", "Taman Bahtera Harmoni", "Taman Wangsa / Billion", "Taman Indah / Taman Segar", "Ketoyong / Kg Berop", "Taman Malim", "Taman Bernam", "Stesen Bas Pekan", "KTM", "Kota Malim Prima", "Segi Fresh / DIY"] },
+    { price: 15, destinations: ["Behrang 2020 / TF Value Mart"] },
+    { price: 16, destinations: ["Sekiah Makmur"] },
+    { price: 18, destinations: ["P. Memandu Naidu"] },
+    { price: 20, destinations: ["Bernam Jaya", "Teratak Riverview"] },
+  ],
+  "KTM": [
+    { price: 5, destinations: ["Pintu Timur / Sekitar", "Stesen Bas Pekan", "Taman Nusa / Happy", "Taman Sri Pertama", "Taman Idaman / Indah", "Kg Berop / Ketoyong", "McDonald's", "Segi Fresh"] },
+    { price: 6, destinations: ["Bahtera", "Taman Malim", "Stesen Bas Pekan"] },
+    { price: 7, destinations: ["P. Memandu IMK", "Hari-Hari", "Floyd", "Taman Wangsa Jaya"] },
+    { price: 10, destinations: ["Taman Bernam Baru Dalam", "Taman Bernam Jaya", "Kampus Baru", "Kota Malim Prima", "Klinik Kalumpang"] },
+    { price: 15, destinations: ["Tasik Proton", "Behrang 2020", "TF Value Mart"] },
+    { price: 16, destinations: ["Sekiah Makmur"] },
+    { price: 18, destinations: ["P. Memandu Naidu"] },
+  ],
+  "Stesen Bas": [
+    { price: 6, destinations: ["Pintu Timur / Sekitar", "Taman Bahtera", "Taman / Kg Berop", "Taman Indah / Nusa / Happy", "Taman Anggerik / Dominos", "Subway", "McDonald's", "Segi Fresh"] },
+    { price: 10, destinations: ["Taman Bernam Baru Dalam", "Kampus Baru", "Kota Malim Prima", "Taman Bernam Jaya", "Klinik Kalumpang"] },
+    { price: 15, destinations: ["Tasik Proton", "Bernam Jaya", "Behrang 2020", "TF Value Mart"] },
+    { price: 16, destinations: ["Sekiah Makmur"] },
+    { price: 18, destinations: ["P. Memandu Naidu"] },
+  ],
+  "Pintu Timur": [
+    { price: 5, destinations: ["Taman Nusa / Happy", "Taman Bahtera Harmoni", "Taman Anggerik / Dominos", "Taman Pertama / Indah", "KTM", "McDonald's"] },
+    { price: 6, destinations: ["Taman Malim", "Segi Fresh / DIY", "Stesen Bas Pekan"] },
+    { price: 7, destinations: ["P. Memandu IMK", "Hari-Hari", "Floyd", "Taman Wangsa Jaya"] },
+    { price: 10, destinations: ["Taman Bernam Baru Dalam", "Kampus Baru", "Kota Malim Prima", "Bernam Jaya", "Klinik Kalumpang"] },
+    { price: 15, destinations: ["Tasik Proton", "Behrang 2020", "TF Value Mart"] },
+    { price: 16, destinations: ["Sekiah Makmur"] },
+    { price: 18, destinations: ["P. Memandu Naidu"] },
+  ],
+  "Bahtera": [
+    { price: 5, destinations: ["Pintu Timur / Sekitar", "Taman Anggerik / Domino", "Taman Indah", "McDonald's"] },
+    { price: 6, destinations: ["KTM", "Taman Malim", "Segi Fresh / DIY", "Stesen Bas Pekan"] },
+    { price: 7, destinations: ["P. Memandu IMK", "Hari-Hari", "Floyd", "Taman Wangsa Jaya"] },
+    { price: 8, destinations: ["Taman Bernam Jaya", "Klinik Kalumpang"] },
+    { price: 10, destinations: ["Taman Bernam Baru Dalam", "Kampus Baru", "Kota Malim Prima"] },
+    { price: 15, destinations: ["Tasik Proton", "Behrang 2020", "TF Value Mart"] },
+    { price: 16, destinations: ["Sekiah Makmur"] },
+    { price: 18, destinations: ["P. Memandu Naidu"] },
+  ],
+  "Jarak Jauh": [
+    { price: 20, destinations: ["Politeknik"] },
+    { price: 30, destinations: ["Slim River", "Sg Bil"] },
+    { price: 40, destinations: ["KKB"] },
+    { price: "50–60", destinations: ["Sungkai"] },
+    { price: "70–80", destinations: ["Rawang (~50km)"] },
+    { price: 140, destinations: ["KL Sentral (~86km)", "Subang (~85km)"] },
+    { price: 160, destinations: ["TBS (~99km)"] },
+    { price: 180, destinations: ["KLIA (~130km)"] },
+    { price: "180–200", destinations: ["Ipoh"] },
+  ],
+};
+
+const tabs = Object.keys(data);
+
+const priceColor = (price) => {
+  const p = typeof price === "string" ? parseInt(price) : price;
+  if (p <= 6) return { bg: "#e8f5e9", border: "#4caf50", badge: "#2e7d32" };
+  if (p <= 10) return { bg: "#fff8e1", border: "#ffc107", badge: "#f57f17" };
+  if (p <= 18) return { bg: "#fff3e0", border: "#ff9800", badge: "#e65100" };
+  return { bg: "#fce4ec", border: "#e91e63", badge: "#880e4f" };
+};
+
+export default function App() {
+  const [active, setActive] = useState(tabs[0]);
+  const [search, setSearch] = useState("");
+
+  const filtered = data[active].map((tier) => ({
+    ...tier,
+    destinations: tier.destinations.filter((d) =>
+      d.toLowerCase().includes(search.toLowerCase())
+    ),
+  })).filter((tier) => tier.destinations.length > 0);
+
+  return (
+    <div style={{ fontFamily: "'Segoe UI', sans-serif", background: "#f5f5f5", minHeight: "100vh", padding: "0 0 40px" }}>
+      {/* Header */}
+      <div style={{
+        background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
+        padding: "24px 20px 20px",
+        textAlign: "center",
+      }}>
+        <div style={{ fontSize: 28, marginBottom: 4 }}>🚘</div>
+        <h1 style={{ color: "#FFD700", margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: 1 }}>
+          SENARAI HARGA PREBET SAPU
+        </h1>
+        <p style={{ color: "#aaa", margin: "4px 0 16px", fontSize: 12 }}>Tanjong Malim / UPSI</p>
+
+        {/* Search */}
+        <input
+          placeholder="🔍  Cari destinasi..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            width: "100%", maxWidth: 360, padding: "10px 14px",
+            borderRadius: 30, border: "none", fontSize: 14,
+            background: "rgba(255,255,255,0.12)", color: "#fff",
+            outline: "none", boxSizing: "border-box",
+            backdropFilter: "blur(4px)",
+          }}
+        />
+      </div>
+
+      {/* Tabs */}
+      <div style={{
+        display: "flex", overflowX: "auto", gap: 8,
+        padding: "14px 16px", background: "#fff",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+        scrollbarWidth: "none",
+      }}>
+        {tabs.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => { setActive(tab); setSearch(""); }}
+            style={{
+              whiteSpace: "nowrap", padding: "8px 16px",
+              borderRadius: 20, border: "none", cursor: "pointer",
+              fontSize: 13, fontWeight: 600, transition: "all 0.2s",
+              background: active === tab ? "#1a1a2e" : "#f0f0f0",
+              color: active === tab ? "#FFD700" : "#555",
+              flexShrink: 0,
+            }}
+          >
+            {tab === "Jarak Jauh" ? "✈️ " + tab : "📍 " + tab}
+          </button>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div style={{ padding: "16px" }}>
+        {active !== "Jarak Jauh" && (
+          <p style={{ fontSize: 12, color: "#888", margin: "0 0 12px 2px" }}>
+            Harga dari <strong>{active}</strong> ke destinasi berikut:
+          </p>
+        )}
+
+        {filtered.length === 0 && (
+          <div style={{ textAlign: "center", padding: "40px 20px", color: "#aaa" }}>
+            <div style={{ fontSize: 36 }}>🔍</div>
+            <p>Tiada destinasi dijumpai.</p>
+          </div>
+        )}
+
+        {filtered.map((tier, i) => {
+          const col = priceColor(tier.price);
+          return (
+            <div key={i} style={{
+              background: "#fff",
+              borderRadius: 16,
+              marginBottom: 12,
+              overflow: "hidden",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+              borderLeft: `5px solid ${col.border}`,
+            }}>
+              {/* Price badge */}
+              <div style={{
+                display: "flex", alignItems: "center", gap: 10,
+                padding: "12px 16px 8px",
+                background: col.bg,
+              }}>
+                <div style={{
+                  background: col.badge, color: "#fff",
+                  borderRadius: 20, padding: "4px 14px",
+                  fontWeight: 800, fontSize: 18,
+                }}>
+                  RM {tier.price}
+                </div>
+                <span style={{ fontSize: 12, color: col.badge, fontWeight: 600 }}>
+                  {tier.destinations.length} destinasi
+                </span>
+              </div>
+
+              {/* Destinations */}
+              <div style={{ padding: "10px 16px 14px", display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {tier.destinations.map((dest, j) => (
+                  <span key={j} style={{
+                    background: "#f5f5f5", border: "1px solid #e0e0e0",
+                    borderRadius: 20, padding: "5px 12px",
+                    fontSize: 13, color: "#333",
+                    display: "flex", alignItems: "center", gap: 5,
+                  }}>
+                    <span style={{ fontSize: 11 }}>📌</span> {dest}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Footer note */}
+        <p style={{
+          fontSize: 11, color: "#bbb", textAlign: "center", marginTop: 20,
+        }}>
+          Harga boleh berbeza mengikut keadaan • Hubungi pemandu untuk kepastian
+        </p>
+      </div>
+    </div>
+  );
+}
